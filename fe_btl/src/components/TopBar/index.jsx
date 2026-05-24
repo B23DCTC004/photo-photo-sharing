@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+
 import {
   AppBar,
   Toolbar,
@@ -7,26 +8,37 @@ import {
   Button
 } from "@mui/material";
 
-import { useLocation, useNavigate } from "react-router-dom";
+import AddPhotoAlternateIcon
+from "@mui/icons-material/AddPhotoAlternate";
+
+import {
+  useLocation,
+  useNavigate
+} from "react-router-dom";
 
 import fetchModel from "../../lib/fetchModelData";
 
 import "./styles.css";
 
-function TopBar() {
+function TopBar({onLogout}) {
 
   const location = useLocation();
   const navigate = useNavigate();
 
   const path = location.pathname;
 
-  const [pageUser, setPageUser] = useState(null);
+  const [pageUser, setPageUser] =
+    useState(null);
+
+  const [photoFile, setPhotoFile] =
+    useState(null);
 
   const currentUser = JSON.parse(
     localStorage.getItem("currentUser")
   );
 
-  const token = localStorage.getItem("token");
+  const token =
+    localStorage.getItem("token");
 
   const userId = path.split("/")[2];
 
@@ -48,7 +60,8 @@ function TopBar() {
             `http://localhost:8081/api/user/${userId}`,
             {
               headers: {
-                Authorization: `Bearer ${token}`
+                Authorization:
+                  `Bearer ${token}`
               }
             }
           );
@@ -56,6 +69,7 @@ function TopBar() {
           setPageUser(response.data);
 
         } catch (error) {
+
           console.error(error);
         }
       }
@@ -65,9 +79,11 @@ function TopBar() {
 
   }, [userId, path, token]);
 
+  // CONTEXT TEXT
   if (path.includes("/users/")) {
 
     if (pageUser) {
+
       contextText =
         `Chi tiết của ${pageUser.first_name} ${pageUser.last_name}`;
     }
@@ -75,20 +91,73 @@ function TopBar() {
   } else if (path.includes("/photos/")) {
 
     if (pageUser) {
+
       contextText =
         `Ảnh của ${pageUser.first_name} ${pageUser.last_name}`;
     }
   }
 
+  // LOGOUT
   const handleLogout = () => {
-
-    localStorage.removeItem("token");
-    localStorage.removeItem("currentUser");
-
+    onLogout();
     navigate("/login");
   };
 
+  // UPLOAD PHOTO
+  const handleUpload = async () => {
+
+    if (!photoFile) {
+
+      alert("Please choose a photo");
+
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append(
+      "photo",
+      photoFile
+    );
+
+    try {
+
+      const response = await fetch(
+        "http://localhost:8081/api/photo/new",
+        {
+          method: "POST",
+
+          headers: {
+            Authorization:
+              `Bearer ${token}`
+          },
+
+          body: formData
+        }
+      );
+
+      const data =
+        await response.json();
+
+      if (!response.ok) {
+
+        alert(data.error);
+
+        return;
+      }
+
+      alert("Upload success");
+
+      window.location.reload();
+
+    } catch (err) {
+
+      console.error(err);
+    }
+  };
+
   return (
+
     <AppBar position="static">
 
       <Toolbar
@@ -98,31 +167,35 @@ function TopBar() {
         }}
       >
 
-        {/* Left */}
+        {/* LEFT */}
         <Box>
 
           <Typography
             variant="h6"
-            sx={{ fontWeight: "bold" }}
+            sx={{
+              fontWeight: "bold"
+            }}
           >
             Lê Văn Nghệ
           </Typography>
 
         </Box>
 
-        {/* Center */}
+        {/* CENTER */}
         <Box>
 
           <Typography
             variant="h6"
-            sx={{ fontWeight: "bold" }}
+            sx={{
+              fontWeight: "bold"
+            }}
           >
             {contextText}
           </Typography>
 
         </Box>
 
-        {/* Right */}
+        {/* RIGHT */}
         <Box
           sx={{
             display: "flex",
@@ -133,21 +206,65 @@ function TopBar() {
 
           {currentUser ? (
             <>
+
               <Typography variant="body1">
+
                 Hi {currentUser.first_name}
+
               </Typography>
 
+              {/* CHOOSE PHOTO */}
+              <Button
+                variant="contained"
+                component="label"
+                startIcon={
+                  <AddPhotoAlternateIcon />
+                }
+              >
+
+                Add Photo
+
+                <input
+                  hidden
+                  type="file"
+
+                  onChange={(e) => {
+
+                    setPhotoFile(
+                      e.target.files[0]
+                    );
+                  }}
+                />
+
+              </Button>
+
+              {/* UPLOAD */}
               <Button
                 color="inherit"
                 variant="outlined"
+
+                onClick={handleUpload}
+              >
+                Upload
+              </Button>
+
+              {/* LOGOUT */}
+              <Button
+                color="inherit"
+                variant="outlined"
+
                 onClick={handleLogout}
               >
                 Logout
               </Button>
+
             </>
           ) : (
+
             <Typography variant="body1">
+
               Please Login
+
             </Typography>
           )}
 

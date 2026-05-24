@@ -1,5 +1,7 @@
 const express = require("express");
 const Photo = require("../db/photoModel");
+const multer = require("multer");
+const auth = require("../middleware/auth");
 const router = express.Router();
 
 // 1. Lấy danh sách tất cả ảnh (GET /photos)
@@ -15,24 +17,72 @@ router.get("/:id", async (request, response) => {
   }
 });
 
-// 2. Thêm một ảnh mới (POST /photos)
-router.post("/list", async (request, response) => {
-  try {
-    const { file_name, date_time, user_id, comments } = request.body;
 
-    // Tạo instance mới từ model
-    const newPhoto = new Photo({
-      file_name,
-      date_time: date_time || new Date(), // Nếu không gửi date thì lấy hiện tại
-      user_id,
-      comments: comments || [],
-    });
+// MULTER
+const storage = multer.diskStorage({
 
-    const savedPhoto = await newPhoto.save();
-    response.status(201).json(savedPhoto);
-  } catch (error) {
-    response.status(400).send({ message: "Không thể lưu ảnh", error });
-  }
+    destination: function (req, file, cb) {
+
+        cb(null, "../fe_btl/src/images");
+    },
+
+    filename: function (req, file, cb) {
+
+        const uniqueName =
+            Date.now() + "-" + file.originalname;
+
+        cb(null, uniqueName);
+    }
 });
 
+const upload = multer({
+    storage
+});
+
+
+// UPLOAD PHOTO
+router.post(
+    "/new",
+
+    auth,
+
+    upload.single("photo"),
+
+    async (req, res) => {
+
+        try {
+
+            if (!req.file) {
+
+                return res.status(400).json({
+                    error: "No file uploaded"
+                });
+            }
+
+            const newPhoto = new Photo({
+
+                file_name: req.file.filename,
+
+                date_time: new Date(),
+
+                user_id: req.user.userId,
+
+                comments: []
+            });
+
+            await newPhoto.save();
+
+            res.status(200).json({
+                message: "Upload success",
+                photo: newPhoto
+            });
+
+        } catch (err) {
+
+            res.status(500).json({
+                error: err.message
+            });
+        }
+    }
+);
 module.exports = router;

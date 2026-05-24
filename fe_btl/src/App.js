@@ -1,6 +1,6 @@
 import "./App.css";
 
-import React from "react";
+import React, { useState } from "react";
 
 import {
   Grid,
@@ -21,9 +21,14 @@ import UserPhotos from "./components/UserPhotos";
 import LoginRegister from "./components/LoginRegister";
 
 const App = () => {
-
-  const token = localStorage.getItem("token");
-
+  const [token, setToken] = useState(localStorage.getItem("token"));
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem(
+      "currentUser"
+    );
+    setToken(null);
+  };
   return (
     <Router>
 
@@ -31,7 +36,7 @@ const App = () => {
 
         {/* TopBar */}
         <Grid item xs={12}>
-          <TopBar />
+          <TopBar onLogout={handleLogout}/>
         </Grid>
 
         <div className="main-topbar-buffer" />
