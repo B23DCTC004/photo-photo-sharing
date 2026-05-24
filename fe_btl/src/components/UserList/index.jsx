@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   List,
-  ListItem,
+  ListItemButton,
   ListItemText,
   Divider,
   Typography,
@@ -21,7 +21,7 @@ function UserList() {
       try {
         // Gọi đến API /user/list trên Backend của bạn
         const response = await fetchModel(
-          "https://82w65g-8081.csb.app/api/user/list"
+          "http://localhost:8081/api/user/list"
         );
         // Cập nhật State với dữ liệu nhận được (response.data)
         setUsers(response.data);
@@ -41,10 +41,10 @@ function UserList() {
       <List component="nav">
         {users.map((item) => (
           <React.Fragment key={item._id}>
-            <ListItem button component={Link} to={`/users/${item._id}`}>
+            <ListItemButton component={Link} to={`/users/${item._id}`}>
               {/* Hiển thị Tên + Họ từ MongoDB */}
               <ListItemText primary={`${item.first_name} ${item.last_name}`} />
-            </ListItem>
+            </ListItemButton>
             <Divider />
           </React.Fragment>
         ))}

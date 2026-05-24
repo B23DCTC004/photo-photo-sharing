@@ -1,0 +1,103 @@
+import "./App.css";
+
+import React from "react";
+
+import {
+  Grid,
+  Paper
+} from "@mui/material";
+
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  Navigate
+} from "react-router-dom";
+
+import TopBar from "./components/TopBar";
+import UserDetail from "./components/UserDetail";
+import UserList from "./components/UserList";
+import UserPhotos from "./components/UserPhotos";
+import LoginRegister from "./components/LoginRegister";
+
+const App = () => {
+
+  const token = localStorage.getItem("token");
+
+  return (
+    <Router>
+
+      <Grid container spacing={2}>
+
+        {/* TopBar */}
+        <Grid item xs={12}>
+          <TopBar />
+        </Grid>
+
+        <div className="main-topbar-buffer" />
+
+        {/* Nếu login mới hiện sidebar */}
+        {token && (
+          <Grid item sm={3}>
+            <Paper className="main-grid-item">
+              <UserList />
+            </Paper>
+          </Grid>
+        )}
+
+        {/* Main Content */}
+        <Grid item sm={token ? 9 : 12}>
+
+          <Paper className="main-grid-item">
+
+            <Routes>
+
+              {/* Login */}
+              <Route
+                path="/login"
+                element={<LoginRegister />}
+              />
+
+              {/* User Detail */}
+              <Route
+                path="/users/:userId"
+                element={
+                  token
+                    ? <UserDetail />
+                    : <Navigate to="/login" />
+                }
+              />
+
+              {/* User Photos */}
+              <Route
+                path="/photos/:userId"
+                element={
+                  token
+                    ? <UserPhotos />
+                    : <Navigate to="/login" />
+                }
+              />
+
+              {/* Default */}
+              <Route
+                path="*"
+                element={
+                  token
+                    ? <Navigate to="/users" />
+                    : <Navigate to="/login" />
+                }
+              />
+
+            </Routes>
+
+          </Paper>
+
+        </Grid>
+
+      </Grid>
+
+    </Router>
+  );
+};
+
+export default App;

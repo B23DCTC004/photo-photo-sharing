@@ -12,7 +12,7 @@ function UserDetail() {
   useEffect(() => {
     const getUserDetail = async () => {
       try {
-        const response = await fetchModel(`https://82w65g-8081.csb.app/api/user/${userId}`);
+        const response = await fetchModel(`http://localhost:8081/api/user/${userId}`);
         setUser(response.data);
       } catch (error) {
         console.error("Lỗi khi lấy chi tiết người dùng:", error);
