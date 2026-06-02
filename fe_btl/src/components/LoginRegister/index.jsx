@@ -13,11 +13,9 @@ function LoginRegister() {
 
   const navigate = useNavigate();
 
-  // đổi giữa login/register
   const [isRegister, setIsRegister] =
     useState(false);
 
-  // LOGIN
   const [loginName, setLoginName] =
     useState("");
 
@@ -53,9 +51,10 @@ function LoginRegister() {
         {
           method: "POST",
 
-          headers: {
-            "Content-Type": "application/json"
-          },
+            headers: {
+              "Content-Type": "application/json",
+             
+            },
 
           body: JSON.stringify({
             login_name: loginName,

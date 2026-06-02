@@ -7,31 +7,36 @@ import {
   Divider,
   Typography,
 } from "@mui/material";
-// 1. Import hàm fetchModel bạn vừa tạo
-import fetchModel from "../../lib/fetchModelData";
+
 import "./styles.css";
 
 function UserList() {
-  // 2. Khai báo State để chứa danh sách người dùng
   const [users, setUsers] = useState([]);
 
-  // 3. Sử dụng useEffect để gọi API khi Component vừa nạp vào trang web
   useEffect(() => {
     const getUsers = async () => {
       try {
-        // Gọi đến API /user/list trên Backend của bạn
-        const response = await fetchModel(
-          "http://localhost:8081/api/user/list"
+        const response = await fetch(
+          "http://localhost:8081/api/user/list",
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          },
         );
-        // Cập nhật State với dữ liệu nhận được (response.data)
-        setUsers(response.data);
+        const res = await response.json();
+        if(!response.ok){
+          console.log(res.message);
+          return;
+        }
+        setUsers(res);
       } catch (error) {
         console.error("Không thể lấy danh sách người dùng:", error);
       }
     };
 
     getUsers();
-  }, []); // Mảng rỗng [] đảm bảo hàm này chỉ chạy 1 lần duy nhất
+  }, []);
 
   return (
     <div className="user-list-container">
@@ -42,7 +47,6 @@ function UserList() {
         {users.map((item) => (
           <React.Fragment key={item._id}>
             <ListItemButton component={Link} to={`/users/${item._id}`}>
-              {/* Hiển thị Tên + Họ từ MongoDB */}
               <ListItemText primary={`${item.first_name} ${item.last_name}`} />
             </ListItemButton>
             <Divider />

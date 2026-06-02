@@ -8,11 +8,11 @@ import {
   Divider,
   TextField,
   Button,
+  Box,
 } from "@mui/material";
 
 import { useParams, Link } from "react-router-dom";
 
-import fetchModel from "../../lib/fetchModelData";
 
 import "./styles.css";
 
@@ -35,18 +35,22 @@ function UserPhotos() {
 
 
 
-  /**
-   * =========================
-   * LOAD PHOTOS
-   * =========================
-   */
+  // loadphoto
   const loadPhotos = async () => {
     try {
-      const response = await fetchModel(
-        `http://localhost:8081/api/photo/${userId}`
+      const response = await fetch(
+        `http://localhost:8081/api/photo/${userId}`,{
+          headers :{
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
       );
-
-      setPhotos(response.data);
+      const res = await response.json();
+      if(!response.ok){
+        console.log(res.message);
+        return;
+      }
+      setPhotos(res);
 
     } catch (error) {
       console.error(
@@ -64,11 +68,7 @@ function UserPhotos() {
 
 
 
-  /**
-   * =========================
-   * ADD COMMENT
-   * =========================
-   */
+//  addcmt
   const handleAddComment = async (
     photoId
   ) => {
@@ -120,11 +120,7 @@ function UserPhotos() {
 
 
 
-  /**
-   * =========================
-   * DELETE COMMENT
-   * =========================
-   */
+  // xóa cmt
   const handleDeleteComment = async (
     photoId,
     commentId
@@ -158,11 +154,7 @@ function UserPhotos() {
 
 
 
-  /**
-   * =========================
-   * EDIT COMMENT
-   * =========================
-   */
+  // sửa cmt
   const handleEditComment = async (
     photoId,
     commentId
@@ -206,7 +198,6 @@ function UserPhotos() {
   };
 
 
-
   if (!photos || photos.length === 0) {
     return (
       <Typography variant="h6">
@@ -215,37 +206,38 @@ function UserPhotos() {
     );
   }
 
-
-
   return (
     <div className="user-photos-container">
 
       {photos.map((photo) => (
 
         <Card
-          key={photo._id}
+          key={photo?._id}
           style={{
             marginBottom: "20px",
           }}
         >
-
+          <Box sx={{display: "flex", justifyContent: "space-between"}}>
           <CardHeader
             title={`Ngày đăng: ${new Date(
-              photo.date_time
+              photo?.date_time
             ).toLocaleString()}`}
+            subheader={`Ngày đăng: ${new Date(
+              photo?.date_time
+            ).toLocaleString()}`}
+            
           />
-
-
-
+          {/* <Button variant="outlined" sx={{m : 2}}>
+            Sửa
+          </Button> */}
+          </Box>
           {/* IMAGE */}
           <CardMedia
             component="img"
             height="auto"
-            image={require(`../../images/${photo.file_name}`)}
-            alt={photo.file_name}
+            image={require(`../../images/${photo?.file_name}`)}
+            alt={photo?.file_name}
           />
-
-
 
           <CardContent>
 
@@ -259,16 +251,14 @@ function UserPhotos() {
               }}
             />
 
-
-
             {/* COMMENTS */}
-            {photo.comments &&
-            photo.comments.length > 0 ? (
+            {photo?.comments &&
+            photo?.comments.length > 0 ? (
 
-              photo.comments.map((c) => (
+              photo?.comments.map((c) => (
 
                 <div
-                  key={c._id}
+                  key={c?._id}
                   style={{
                     marginBottom: "15px",
 
@@ -280,37 +270,34 @@ function UserPhotos() {
                     alignItems: "center",
                   }}
                 >
-
                   {/* LEFT */}
                   <div>
 
                     <Typography variant="body2">
 
                       <Link
-                        to={`/users/${c.user_id?._id}`}
+                        to={`/users/${c?.user_id?._id}`}
                         style={{ textDecoration: 'none', fontWeight: 'bold', color: '#1976d2' }}
                       >
                         <strong>
-                          {c.user_id?.first_name}{" "}
-                          {c.user_id?.last_name}:{" "}
+                          {c?.user_id?.first_name}{" "}
+                          {c?.user_id?.last_name}:{" "}
                         </strong>
                       </Link>
 
                       {editingCommentId ===
-                      c._id ? (
+                      c?._id ? (
 
                         ""
                       ) : (
-                        c.comment
+                        c?.comment
                       )}
 
                     </Typography>
 
-
-
                     {/* EDIT BOX */}
                     {editingCommentId ===
-                      c._id && (
+                      c?._id && (
 
                       <div
                         style={{
@@ -337,8 +324,8 @@ function UserPhotos() {
                           size="small"
                           onClick={() =>
                             handleEditComment(
-                              photo._id,
-                              c._id
+                              photo?._id,
+                              c?._id
                             )
                           }
                         >
@@ -367,17 +354,17 @@ function UserPhotos() {
                       color="textSecondary"
                     >
                       {new Date(
-                        c.date_time
+                        c?.date_time
                       ).toLocaleString()}
                     </Typography>
 
                   </div>
 
-
+ 
 
                   {/* RIGHT */}
                   {currentUser?._id ===
-                    c.user_id?._id && (
+                    c?.user_id?._id && (
 
                     <div
                       style={{
@@ -391,11 +378,11 @@ function UserPhotos() {
                         size="small"
                         onClick={() => {
                           setEditingCommentId(
-                            c._id
+                            c?._id
                           );
 
                           setEditText(
-                            c.comment
+                            c?.comment
                           );
                         }}
                       >
@@ -410,8 +397,8 @@ function UserPhotos() {
                         size="small"
                         onClick={() =>
                           handleDeleteComment(
-                            photo._id,
-                            c._id
+                            photo?._id,
+                            c?._id
                           )
                         }
                       >
@@ -436,7 +423,6 @@ function UserPhotos() {
             )}
 
 
-
             {/* ADD COMMENT */}
             <Divider
               style={{
@@ -457,14 +443,14 @@ function UserPhotos() {
                 placeholder="Nhập bình luận..."
                 value={
                   commentInputs[
-                    photo._id
+                    photo?._id
                   ] || ""
                 }
                 onChange={(e) =>
                   setCommentInputs({
                     ...commentInputs,
 
-                    [photo._id]:
+                    [photo?._id]:
                       e.target.value,
                   })
                 }
@@ -476,7 +462,7 @@ function UserPhotos() {
                 variant="contained"
                 onClick={() =>
                   handleAddComment(
-                    photo._id
+                    photo?._id
                   )
                 }
               >

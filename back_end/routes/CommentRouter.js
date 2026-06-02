@@ -6,12 +6,7 @@ const Photo = require("../db/photoModel");
 const auth = require("../middleware/auth");
 
 
-
-/**
- * =========================
- * THÊM COMMENT
- * =========================
- */
+// thêm cmt
 router.post("/:photoId", auth, async (req, res) => {
   try {
     const photo = await Photo.findById(req.params.photoId);
@@ -42,11 +37,7 @@ router.post("/:photoId", auth, async (req, res) => {
 
 
 
-/**
- * =========================
- * LẤY COMMENT CỦA ẢNH
- * =========================
- */
+// lấy photo
 router.get("/:photoId", async (req, res) => {
   try {
     const photo = await Photo.findById(req.params.photoId)
@@ -66,11 +57,7 @@ router.get("/:photoId", async (req, res) => {
 
 
 
-/**
- * =========================
- * SỬA COMMENT
- * =========================
- */
+// sửa cmt
 router.put("/:photoId/:commentId", auth, async (req, res) => {
   try {
     const photo = await Photo.findById(req.params.photoId);
@@ -111,11 +98,7 @@ router.put("/:photoId/:commentId", auth, async (req, res) => {
 
 
 
-/**
- * =========================
- * XÓA COMMENT
- * =========================
- */
+// xóa cmt
 router.delete("/:photoId/:commentId", auth, async (req, res) => {
   try {
     const photo = await Photo.findById(req.params.photoId);

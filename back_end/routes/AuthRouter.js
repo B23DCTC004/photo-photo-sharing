@@ -3,6 +3,7 @@ const User = require("../db/userModel");
 const router = express.Router();
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
+
 router.post("/admin/login", async (req, res) => {
     try {
         const { login_name, password } = req.body;
