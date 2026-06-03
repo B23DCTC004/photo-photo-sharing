@@ -53,7 +53,7 @@ function TopBar({ onLogout }) {
     };
 
     fetchUser();
-  }, [userId, path, token]);
+  }, [userId]);
 
   if (path.includes("/users/")) {
     if (pageUser) {

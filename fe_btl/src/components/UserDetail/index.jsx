@@ -25,6 +25,7 @@ function UserDetail() {
           return;
         }
         setUser(res);
+        setEdit(true);
       } catch (error) {
         console.error("Lỗi khi lấy chi tiết người dùng:", error);
       }
@@ -77,7 +78,7 @@ function UserDetail() {
           </Box>
         </div>
       ) : (
-        <Profile isedit={setEdit} data={user} />
+        <Profile  isedit={setEdit} data={user} />
       )}
     </div>
   );

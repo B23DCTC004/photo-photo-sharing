@@ -5,7 +5,7 @@ const auth = require("../middleware/auth");
 const router = express.Router();
 
 // 1. Lấy danh sách tất cả ảnh (GET /photos)
-router.get("/:id", auth,async (request, response) => {
+router.get("/:id",auth, async (request, response) => {
   const { user_id } = request.params.id;
   try {
     const photos = await Photo.find({user_id: request.params.id})

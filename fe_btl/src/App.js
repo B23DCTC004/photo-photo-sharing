@@ -19,7 +19,7 @@ import UserDetail from "./components/UserDetail";
 import UserList from "./components/UserList";
 import UserPhotos from "./components/UserPhotos";
 import LoginRegister from "./components/LoginRegister";
-
+import CommentsofUser from "./components/CommentsofUser"
 const App = () => {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const handleLogout = () => {
@@ -92,7 +92,14 @@ const App = () => {
                     : <Navigate to="/login" />
                 }
               />
-
+              <Route
+                path="/commentsOfUser/:userId"
+                element={
+                  token
+                    ? <CommentsofUser />
+                    : <Navigate to="/login" />
+                }
+              />
             </Routes>
 
           </Paper>
