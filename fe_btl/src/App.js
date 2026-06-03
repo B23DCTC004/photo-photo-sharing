@@ -14,6 +14,8 @@ import {
   Navigate
 } from "react-router-dom";
 
+import { AdvancedFeaturesProvider } from "./context/AdvancedFeaturesContext";
+
 import TopBar from "./components/TopBar";
 import UserDetail from "./components/UserDetail";
 import UserList from "./components/UserList";
@@ -30,6 +32,7 @@ const App = () => {
     setToken(null);
   };
   return (
+    <AdvancedFeaturesProvider>
     <Router>
 
       <Grid container spacing={2}>
@@ -83,6 +86,16 @@ const App = () => {
                 }
               />
 
+              {/* User Photos - Single Photo (Advanced Features) */}
+              <Route
+                path="/photos/:userId/:photoId"
+                element={
+                  token
+                    ? <UserPhotos />
+                    : <Navigate to="/login" />
+                }
+              />
+
               {/* Default */}
               <Route
                 path="*"
@@ -109,6 +122,7 @@ const App = () => {
       </Grid>
 
     </Router>
+    </AdvancedFeaturesProvider>
   );
 };
 

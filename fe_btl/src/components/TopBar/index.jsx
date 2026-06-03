@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
 
-import { AppBar, Toolbar, Typography, Box, Button } from "@mui/material";
+import { AppBar, Toolbar, Typography, Box, Button, Checkbox, FormControlLabel } from "@mui/material";
 
 import AddPhotoAlternateIcon from "@mui/icons-material/AddPhotoAlternate";
 
 import { useLocation, useNavigate } from "react-router-dom";
+
+import { useAdvancedFeatures } from "../../context/AdvancedFeaturesContext";
 
 
 
@@ -15,6 +17,8 @@ function TopBar({ onLogout }) {
   const navigate = useNavigate();
 
   const path = location.pathname;
+
+  const { advancedFeatures, setAdvancedFeatures } = useAdvancedFeatures();
 
   const [pageUser, setPageUser] = useState(null);
 
@@ -41,7 +45,7 @@ function TopBar({ onLogout }) {
             },
           );
           const res = await response.json();
-          if(!response.ok){
+          if (!response.ok) {
             console.log(res.message);
             return;
           }
@@ -126,7 +130,7 @@ function TopBar({ onLogout }) {
               fontWeight: "bold",
             }}
           >
-            Lê Văn Nghệ
+            Đặng Minh Quang
           </Typography>
         </Box>
 
@@ -155,6 +159,21 @@ function TopBar({ onLogout }) {
               <Typography variant="body1">
                 Hi {currentUser.first_name}
               </Typography>
+
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={advancedFeatures}
+                    onChange={(e) => setAdvancedFeatures(e.target.checked)}
+                    color="default"
+                    sx={{ color: "white", "&.Mui-checked": { color: "white" } }}
+                  />
+                }
+                label="Enable Advanced Features"
+                sx={{
+                  "& .MuiTypography-root": { color: "white", fontSize: "0.8rem" },
+                }}
+              />
 
               {/* CHOOSE PHOTO */}
               <Button
